@@ -1,0 +1,71 @@
+{% extends "dashboard_layout.html" %}
+{% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/analytics.css') }}">{% endblock %}
+{% block page_title %}Analytics{% endblock %}
+{% block page_subtitle %}Deep-dive into your consumption patterns and model performance{% endblock %}
+
+{% block dashboard_content %}
+<div class="bento-grid">
+
+  <div class="card bento-span-8 chart-card fade-in">
+    <div class="card-title">Consumption Trend</div>
+    <div class="card-subtitle">Predicted kWh across all your forecasts</div>
+    <canvas id="trendChart"></canvas>
+  </div>
+
+  <div class="card bento-span-4 fade-in-delay-1">
+    <div class="card-title">Model Performance</div>
+    <div class="card-subtitle">Ensemble Voting Regressor</div>
+    {% if metrics.computed %}
+      <div class="mt-8"><span class="stat-value" style="font-size:1.8rem;">{{ "%.3f"|format(metrics.r2_score) }}</span><div class="stat-label">R² Score</div></div>
+      <div class="mt-16 text-secondary" style="font-size:0.85rem;">MAE: {{ "%.2f"|format(metrics.mae) }}<br>RMSE: {{ "%.2f"|format(metrics.rmse) }}</div>
+    {% else %}
+      <div class="empty-state"><i class="fa-solid fa-chart-simple"></i><p>Run train_model.py's evaluation step and save results to trained_model/metrics.json to populate this.</p></div>
+    {% endif %}
+  </div>
+
+  <div class="card bento-span-6 chart-card fade-in">
+    <div class="card-title">Seasonal Analysis</div>
+    <div class="card-subtitle">Average predicted consumption by season</div>
+    <canvas id="seasonalChart"></canvas>
+  </div>
+
+  <div class="card bento-span-6 chart-card fade-in-delay-1">
+    <div class="card-title">Prediction vs. Actual</div>
+    <div class="card-subtitle">Predicted next-day kWh vs. current-day input value</div>
+    <canvas id="predVsActualChart"></canvas>
+  </div>
+
+  <div class="card bento-span-6 fade-in">
+    <div class="card-title">Feature Importance</div>
+    <div class="card-subtitle">Top drivers in the Random Forest branch of the ensemble</div>
+    <div id="importanceBars">
+      {% for f in feature_importance %}
+      <div class="importance-bar-row">
+        <div class="importance-bar-label"><span>{{ f.feature.replace('_',' ') }}</span><span>{{ "%.1f"|format(f.importance * 100) }}%</span></div>
+        <div class="importance-bar-track"><div class="importance-bar-fill" style="width:{{ f.importance * 100 }}%;"></div></div>
+      </div>
+      {% else %}
+      <div class="empty-state"><i class="fa-solid fa-list"></i><p>No feature importance available.</p></div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="card bento-span-6 chart-card fade-in-delay-1">
+    <div class="card-title">Temperature Correlation</div>
+    <div class="card-subtitle">Temperature (°C) vs. predicted consumption (kWh)</div>
+    <canvas id="correlationChart"></canvas>
+  </div>
+
+  <div class="card bento-span-12 fade-in">
+    <div class="card-title">Consumption Heatmap</div>
+    <div class="card-subtitle">Average predicted kWh by day of week and hour forecast was run</div>
+    <div class="heatmap-grid" id="heatmapGrid"></div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.3/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/analytics.js') }}"></script>
+{% endblock %}

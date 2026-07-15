@@ -1,0 +1,83 @@
+.forecast-layout {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 24px;
+  align-items: start;
+}
+
+@media (max-width: 1100px) { .forecast-layout { grid-template-columns: 1fr; } }
+
+.form-section-title {
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--sky-blue);
+  margin: 22px 0 12px;
+}
+
+.form-section-title:first-child { margin-top: 0; }
+
+.form-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px 18px;
+}
+
+@media (max-width: 640px) { .form-grid-2 { grid-template-columns: 1fr; } }
+
+.result-panel { position: sticky; top: 24px; }
+
+.confidence-ring {
+  width: 130px; height: 130px;
+  border-radius: 50%;
+  margin: 0 auto 14px;
+  display: flex; align-items: center; justify-content: center;
+  background: conic-gradient(var(--sky-blue) calc(var(--pct) * 1%), #E2E8F0 0);
+  position: relative;
+}
+
+.confidence-ring::before {
+  content: "";
+  position: absolute;
+  width: 102px; height: 102px;
+  border-radius: 50%;
+  background: var(--soft-white);
+}
+
+.confidence-ring span {
+  position: relative;
+  z-index: 1;
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--navy);
+}
+
+.result-stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 20px; }
+.result-stat { background: var(--ice-blue); border-radius: 14px; padding: 14px; text-align:center; }
+.result-stat .val { font-size: 1.15rem; font-weight: 800; color: var(--navy); }
+.result-stat .lbl { font-size: 0.72rem; color: var(--text-secondary); margin-top: 2px; }
+
+.weather-autofill-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--pale-yellow);
+  padding: 12px 16px;
+  border-radius: 14px;
+  font-size: 0.82rem;
+  color: #854D0E;
+  margin-bottom: 20px;
+}
+
+.anomaly-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  font-size: 0.85rem;
+  margin-top: 16px;
+}
+.anomaly-banner.warn { background: #FEE2E2; color: #991B1B; }
+.anomaly-banner.ok { background: #DCFCE7; color: #166534; }

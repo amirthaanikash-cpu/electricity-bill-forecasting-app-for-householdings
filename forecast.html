@@ -1,0 +1,199 @@
+{% extends "dashboard_layout.html" %}
+{% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/forecast.css') }}">{% endblock %}
+{% block page_title %}Forecast{% endblock %}
+{% block page_subtitle %}Predict next-day electricity consumption{% endblock %}
+
+{% block dashboard_content %}
+<div class="forecast-layout">
+
+  <div class="card fade-in">
+    {% if current_weather %}
+    <div class="weather-autofill-banner">
+      <i class="fa-solid fa-cloud-sun"></i>
+      <span>
+        Current conditions: {{ current_weather.temperature_c }}°C, {{ current_weather.condition }}, {{ current_weather.humidity_percentage }}% humidity
+        {% if current_weather.simulated %} <em>(simulated — no weather API key configured)</em>{% endif %}
+        — feel free to use these values below.
+      </span>
+    </div>
+    {% endif %}
+
+    <form method="POST" action="{{ url_for('prediction.run_forecast') }}" id="forecastForm">
+
+      <div class="form-section-title">Date &amp; Calendar</div>
+      <div class="form-grid-2">
+        <div class="form-group"><label class="form-label">Year</label><input type="number" name="Year" class="form-control" value="2026" required></div>
+        <div class="form-group"><label class="form-label">Month</label><input type="number" name="Month" min="1" max="12" class="form-control" value="7" required></div>
+        <div class="form-group"><label class="form-label">Week</label><input type="number" name="Week" min="1" max="53" class="form-control" value="27" required></div>
+        <div class="form-group"><label class="form-label">Day</label><input type="number" name="Day" min="1" max="31" class="form-control" value="4" required></div>
+        <div class="form-group">
+          <label class="form-label">Day Name</label>
+          <select name="Day_Name" class="form-control" required>
+            {% for opt in categorical_options.get('Day_Name', []) %}<option value="{{ opt }}">{{ opt }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Season</label>
+          <select name="Season" class="form-control" required>
+            {% for opt in categorical_options.get('Season', []) %}<option value="{{ opt }}">{{ opt }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Weekend</label>
+          <select name="Weekend" class="form-control" required>
+            {% for opt in categorical_options.get('Weekend', []) %}<option value="{{ opt }}">{{ opt }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Holiday</label>
+          <select name="Holiday" class="form-control" required>
+            {% for opt in categorical_options.get('Holiday', []) %}<option value="{{ opt }}">{{ opt }}</option>{% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div class="form-section-title">Weather Conditions</div>
+      <div class="form-grid-2">
+        <div class="form-group"><label class="form-label">Temperature (°C)</label><input type="number" step="0.1" name="Temperature_C" class="form-control" value="{{ current_weather.temperature_c if current_weather else 28 }}" required></div>
+        <div class="form-group"><label class="form-label">Humidity (%)</label><input type="number" step="0.1" name="Humidity_Percentage" class="form-control" value="{{ current_weather.humidity_percentage if current_weather else 55 }}" required></div>
+        <div class="form-group"><label class="form-label">Wind Speed (km/h)</label><input type="number" step="0.1" name="Wind_Speed_kmh" class="form-control" value="{{ current_weather.wind_speed_kmh if current_weather else 10 }}" required></div>
+        <div class="form-group">
+          <label class="form-label">Weather Condition</label>
+          <select name="Weather_Condition" class="form-control" required>
+            {% for opt in categorical_options.get('Weather_Condition', []) %}
+              <option value="{{ opt }}" {% if current_weather and current_weather.condition == opt %}selected{% endif %}>{{ opt }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div class="form-section-title">Household Profile</div>
+      <div class="form-grid-2">
+        <div class="form-group"><label class="form-label">Household Size</label><input type="number" name="Household_Size" class="form-control" value="4" required></div>
+        <div class="form-group"><label class="form-label">House Area (sqft)</label><input type="number" step="0.1" name="House_Area_sqft" class="form-control" value="1200" required></div>
+        <div class="form-group"><label class="form-label">Number of Rooms</label><input type="number" name="Number_of_Rooms" class="form-control" value="4" required></div>
+        <div class="form-group">
+          <label class="form-label">Solar Panel Installed</label>
+          <select name="Solar_Panel" class="form-control" required>
+            {% for opt in categorical_options.get('Solar_Panel', []) %}<option value="{{ opt }}">{{ opt }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Battery Backup</label>
+          <select name="Battery_Backup" class="form-control" required>
+            {% for opt in categorical_options.get('Battery_Backup', []) %}<option value="{{ opt }}">{{ opt }}</option>{% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div class="form-section-title">Appliances</div>
+      <div class="form-grid-2">
+        <div class="form-group"><label class="form-label">Air Conditioners</label><input type="number" name="Number_of_AirConditioners" class="form-control" value="1" required></div>
+        <div class="form-group"><label class="form-label">Fans</label><input type="number" name="Number_of_Fans" class="form-control" value="3" required></div>
+        <div class="form-group"><label class="form-label">Refrigerators</label><input type="number" name="Number_of_Refrigerators" class="form-control" value="1" required></div>
+        <div class="form-group"><label class="form-label">TVs</label><input type="number" name="Number_of_TVs" class="form-control" value="1" required></div>
+        <div class="form-group"><label class="form-label">Washing Machines</label><input type="number" name="Number_of_WashingMachines" class="form-control" value="1" required></div>
+      </div>
+
+      <div class="form-section-title">Usage &amp; Financial History</div>
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label class="form-label">Peak Hour</label>
+          <select name="Peak_Hour" class="form-control" required>
+            {% for opt in categorical_options.get('Peak_Hour', []) %}<option value="{{ opt }}">{{ opt }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="form-group"><label class="form-label">Electricity Tariff (₹/unit)</label><input type="number" step="0.01" name="Electricity_Tariff" class="form-control" value="7.5" required></div>
+        <div class="form-group"><label class="form-label">Previous Day Consumption (kWh)</label><input type="number" step="0.01" name="Previous_Day_Consumption_kWh" class="form-control" value="10.5" required></div>
+        <div class="form-group"><label class="form-label">Previous Week Average (kWh)</label><input type="number" step="0.01" name="Previous_Week_Average_kWh" class="form-control" value="11.2" required></div>
+        <div class="form-group"><label class="form-label">Current Day Consumption (kWh)</label><input type="number" step="0.01" name="Current_Day_Consumption_kWh" class="form-control" value="10.8" required></div>
+        <div class="form-group"><label class="form-label">Daily Electricity Bill (₹)</label><input type="number" step="0.01" name="Daily_Electricity_Bill" class="form-control" value="80" required></div>
+        <div class="form-group"><label class="form-label">Monthly Estimated Bill (₹)</label><input type="number" step="0.01" name="Monthly_Estimated_Bill" class="form-control" value="2400" required></div>
+        <div class="form-group"><label class="form-label">Peak Load (kW)</label><input type="number" step="0.01" name="Peak_Load_kW" class="form-control" value="2.5" required></div>
+        <div class="form-group"><label class="form-label">Energy Efficiency Score</label><input type="number" step="0.1" name="Energy_Efficiency_Score" class="form-control" value="75" required></div>
+        <div class="form-group"><label class="form-label">Carbon Emission (kg)</label><input type="number" step="0.01" name="Carbon_Emission_kg" class="form-control" value="8.6" required></div>
+      </div>
+
+      <div class="form-section-title">Behavior</div>
+      <div class="form-group">
+        <label class="form-label">Current Saving Behavior</label>
+        <select name="AI_Saving_Recommendation" class="form-control" required>
+          {% for opt in categorical_options.get('AI_Saving_Recommendation', []) %}<option value="{{ opt }}">{{ opt }}</option>{% endfor %}
+        </select>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block mt-16"><i class="fa-solid fa-wand-magic-sparkles"></i> Generate Forecast</button>
+    </form>
+  </div>
+
+  <div class="result-panel">
+    {% if result %}
+    <div class="card fade-in">
+      <div class="card-title" style="text-align:center;">AI Forecast Result</div>
+      <div class="confidence-ring" style="--pct:{{ result.confidence_score }};">
+        <span>{{ "%.0f"|format(result.confidence_score) }}%</span>
+      </div>
+      <p style="text-align:center; color:var(--text-muted); font-size:0.8rem;">AI Confidence Score</p>
+
+      <div style="text-align:center; margin-top:14px;">
+        <div class="stat-value">{{ "%.2f"|format(result.prediction_kwh) }} kWh</div>
+        <div class="stat-label">Predicted Next-Day Consumption</div>
+      </div>
+
+      <div class="result-stat-grid">
+        <div class="result-stat"><div class="val">₹{{ "%.0f"|format(daily_bill) }}</div><div class="lbl">Estimated Daily Bill</div></div>
+        <div class="result-stat"><div class="val">₹{{ "%.0f"|format(monthly_bill) }}</div><div class="lbl">Estimated Monthly Bill</div></div>
+        <div class="result-stat"><div class="val">{{ submitted_input.Peak_Load_kW }} kW</div><div class="lbl">Peak Usage</div></div>
+        <div class="result-stat"><div class="val">{{ carbon_kg }} kg</div><div class="lbl">Carbon Emission</div></div>
+      </div>
+
+      {% if anomaly.is_anomaly %}
+      <div class="anomaly-banner warn"><i class="fa-solid fa-triangle-exclamation"></i> Anomaly detected: {{ anomaly.deviation_percent }}% {{ anomaly.direction }} vs. recent average.</div>
+      {% else %}
+      <div class="anomaly-banner ok"><i class="fa-solid fa-circle-check"></i> Consumption pattern looks normal.</div>
+      {% endif %}
+
+      <div class="form-section-title">AI Saving Recommendations</div>
+      {% for tip in recommendations %}
+        <div class="suggestion-item" style="border-bottom:1px solid rgba(15,23,42,0.06); padding:10px 0;">
+          <i class="fa-solid fa-lightbulb" style="color:var(--sky-blue);"></i>
+          <p style="font-size:0.85rem; color:var(--text-secondary);">{{ tip }}</p>
+        </div>
+      {% endfor %}
+
+      <div class="form-section-title">Model Agreement</div>
+      <canvas id="baseModelChart" height="130"></canvas>
+    </div>
+    {% else %}
+    <div class="card fade-in" style="text-align:center; padding:50px 24px;">
+      <div class="icon-circle" style="margin:0 auto 16px; width:60px; height:60px; font-size:1.5rem;"><i class="fa-solid fa-chart-line"></i></div>
+      <h3 style="color:var(--navy); margin-bottom:8px;">No forecast yet</h3>
+      <p class="text-muted" style="font-size:0.88rem;">Fill in the household details and generate your first AI-powered forecast.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.3/chart.umd.min.js"></script>
+{% if result %}
+<script>
+  const baseCtx = document.getElementById("baseModelChart");
+  new Chart(baseCtx, {
+    type: "bar",
+    data: {
+      labels: {{ result.base_predictions.keys()|list|tojson }},
+      datasets: [{
+        label: "kWh",
+        data: {{ result.base_predictions.values()|list|tojson }},
+        backgroundColor: ["#7EC8FF", "#FFF8D6", "#A6DBFF"],
+        borderRadius: 8,
+      }]
+    },
+    options: { plugins: { legend: { display: false } }, scales: { y: { grid: { color: "#EAF6FF" } } } }
+  });
+</script>
+{% endif %}
+<script src="{{ url_for('static', filename='js/forecast.js') }}"></script>
+{% endblock %}

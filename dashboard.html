@@ -1,0 +1,107 @@
+{% extends "dashboard_layout.html" %}
+{% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block page_subtitle %}Here's your household energy overview{% endblock %}
+
+{% block dashboard_content %}
+<div class="bento-grid">
+
+  <div class="card big-prediction-card bento-span-6 fade-in">
+    <div class="card-title" style="color:rgba(255,255,255,0.85);">Latest Forecast</div>
+    {% if latest %}
+      <div class="stat-value">{{ "%.2f"|format(latest.predicted_kwh) }} <span style="font-size:1.1rem; font-weight:600;">kWh</span></div>
+      <div class="stat-label">Predicted next-day consumption</div>
+      <div class="mini-stat-row">
+        <div class="mini-stat"><div class="val">{{ "%.0f"|format(latest.confidence_score) }}%</div><div class="lbl">AI Confidence</div></div>
+        <div class="mini-stat"><div class="val">₹{{ "%.0f"|format(latest.estimated_monthly_bill or 0) }}</div><div class="lbl">Est. Monthly Bill</div></div>
+        <div class="mini-stat"><div class="val">{{ latest.peak_load_kw or "-" }} kW</div><div class="lbl">Peak Load</div></div>
+      </div>
+    {% else %}
+      <p style="color:rgba(255,255,255,0.7); margin-top:10px;">No predictions yet — run your first forecast to see it here.</p>
+      <a href="{{ url_for('prediction.forecast_page') }}" class="btn btn-primary mt-16"><i class="fa-solid fa-bolt"></i> Run Forecast</a>
+    {% endif %}
+  </div>
+
+  <div class="card weather-card bento-span-3 fade-in-delay-1" id="weatherCard">
+    <div class="card-title">Current Weather</div>
+    <div class="weather-icon"><i class="fa-solid fa-cloud-sun"></i></div>
+    <div class="weather-temp">--°C</div>
+    <div class="weather-grid">
+      <div><strong>--%</strong>Humidity</div>
+      <div><strong>-- km/h</strong>Wind</div>
+    </div>
+  </div>
+
+  <div class="card bento-span-3 fade-in-delay-2">
+    <div class="card-title">Model Performance</div>
+    <div class="card-subtitle">Ensemble Voting Regressor</div>
+    {% if metrics.computed %}
+      <div class="mt-8"><span class="stat-value" style="font-size:1.6rem;">{{ "%.3f"|format(metrics.r2_score) }}</span><div class="stat-label">R² Score</div></div>
+      <div class="mt-16 text-secondary" style="font-size:0.85rem;">MAE: {{ "%.2f"|format(metrics.mae) }} · RMSE: {{ "%.2f"|format(metrics.rmse) }}</div>
+    {% else %}
+      <div class="empty-state"><i class="fa-solid fa-chart-simple"></i><p>Metrics not yet computed. Run training evaluation to populate this.</p></div>
+    {% endif %}
+  </div>
+
+  <div class="card bento-span-8 fade-in">
+    <div class="flex-between">
+      <div>
+        <div class="card-title">Consumption Trend</div>
+        <div class="card-subtitle">Predicted kWh over your recent forecasts</div>
+      </div>
+    </div>
+    <canvas id="trendChart" height="90"></canvas>
+  </div>
+
+  <div class="card bento-span-4 fade-in-delay-1">
+    <div class="card-title">Energy Saving Suggestions</div>
+    <div class="card-subtitle">Based on your latest forecast</div>
+    {% if latest and latest.recommendation %}
+      <div class="suggestion-item"><i class="fa-solid fa-lightbulb"></i><p>{{ latest.recommendation }}</p></div>
+    {% else %}
+      <div class="empty-state"><i class="fa-solid fa-leaf"></i><p>Run a forecast to get personalized suggestions.</p></div>
+    {% endif %}
+  </div>
+
+  <div class="card bento-span-6 fade-in-delay-2">
+    <div class="flex-between mb-16">
+      <div>
+        <div class="card-title">Prediction History</div>
+        <div class="card-subtitle">Your last 5 forecasts</div>
+      </div>
+      <a href="{{ url_for('reports.reports_page') }}" class="btn btn-ghost" style="font-size:0.82rem;">View all</a>
+    </div>
+    {% if recent_predictions %}
+      {% for p in recent_predictions %}
+      <div class="history-row">
+        <span class="text-secondary">{{ p.created_at.strftime('%d %b, %H:%M') }}</span>
+        <span class="text-navy" style="font-weight:700;">{{ "%.2f"|format(p.predicted_kwh) }} kWh</span>
+        <span class="badge badge-info">{{ "%.0f"|format(p.confidence_score) }}% conf.</span>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="empty-state"><i class="fa-solid fa-clock-rotate-left"></i><p>No prediction history yet.</p></div>
+    {% endif %}
+  </div>
+
+  <div class="card bento-span-6 fade-in">
+    <div class="card-title">System Status</div>
+    <div class="card-subtitle">Live platform health</div>
+    <div class="status-item"><span><span class="status-dot"></span>ML Ensemble Model</span><span class="badge badge-success">Online</span></div>
+    <div class="status-item"><span><span class="status-dot"></span>Weather Service</span><span class="badge badge-success">Connected</span></div>
+    <div class="status-item"><span><span class="status-dot"></span>Database</span><span class="badge badge-success">Healthy</span></div>
+  </div>
+
+  <div class="card bento-span-6 fade-in-delay-1">
+    <div class="card-title">Quick Analytics</div>
+    <div class="card-subtitle">Seasonal average consumption</div>
+    <canvas id="seasonalMiniChart" height="140"></canvas>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.3/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

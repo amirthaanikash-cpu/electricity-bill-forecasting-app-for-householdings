@@ -1,0 +1,30 @@
+{% extends "dashboard_layout.html" %}
+{% block page_title %}Settings{% endblock %}
+{% block page_subtitle %}Manage your account{% endblock %}
+
+{% block dashboard_content %}
+<div class="bento-grid">
+  <div class="card bento-span-6 fade-in">
+    <div class="card-title">Profile</div>
+    <div class="form-group mt-16">
+      <label class="form-label">Full Name</label>
+      <input type="text" class="form-control" value="{{ current_user.name }}" disabled>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Email Address</label>
+      <input type="text" class="form-control" value="{{ current_user.email }}" disabled>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Household ID</label>
+      <input type="text" class="form-control" value="{{ current_user.household_id or 'Not set' }}" disabled>
+    </div>
+    <p class="text-muted" style="font-size:0.8rem;">Profile editing is not yet enabled in this build.</p>
+  </div>
+
+  <div class="card bento-span-6 fade-in-delay-1">
+    <div class="card-title">Account</div>
+    <p class="text-secondary mt-8" style="font-size:0.88rem;">Member since {{ current_user.created_at.strftime('%B %Y') if current_user.created_at else '—' }}</p>
+    <a href="{{ url_for('auth.logout') }}" class="btn btn-secondary mt-24"><i class="fa-solid fa-right-from-bracket"></i> Log Out</a>
+  </div>
+</div>
+{% endblock %}

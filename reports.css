@@ -1,0 +1,26 @@
+.export-actions { display: flex; gap: 14px; margin-bottom: 24px; flex-wrap: wrap; }
+
+table.report-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+table.report-table th {
+  text-align: left;
+  padding: 12px 14px;
+  color: var(--text-muted);
+  font-weight: 600;
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  border-bottom: 2px solid var(--ice-blue);
+}
+table.report-table td { padding: 12px 14px; border-bottom: 1px solid rgba(15,23,42,0.06); color: var(--text-secondary); }
+table.report-table tr:hover td { background: var(--ice-blue); }
+
+.pagination { display: flex; gap: 8px; justify-content: center; margin-top: 20px; }
+.pagination a, .pagination span {
+  padding: 8px 14px;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  background: var(--soft-white);
+  color: var(--text-secondary);
+}
+.pagination a:hover { background: var(--ice-blue); }
+.pagination .current { background: var(--sky-blue); color: var(--navy); font-weight: 700; }

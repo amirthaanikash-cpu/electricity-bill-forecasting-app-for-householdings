@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/landing.css') }}">{% endblock %}
+
+{% block content %}
+<nav class="navbar">
+  <div class="container navbar-inner">
+    <div class="brand"><i class="fa-solid fa-bolt"></i> EnergyAI</div>
+    <div class="nav-links">
+      <a href="#features">Features</a>
+      <a href="#benefits">Benefits</a>
+      <a href="{{ url_for('main.about') }}">Research</a>
+    </div>
+    <div class="nav-cta">
+      <a href="{{ url_for('auth.login') }}" class="btn btn-ghost">Log In</a>
+      <a href="{{ url_for('auth.register') }}" class="btn btn-primary"><i class="fa-solid fa-arrow-right"></i> Get Started</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="container hero-inner">
+    <div class="fade-in">
+      <div class="hero-badge"><i class="fa-solid fa-sparkles"></i> AI-Powered Ensemble Forecasting</div>
+      <h1>Forecast household <span>electricity consumption</span> before it happens</h1>
+      <p>A scalable ensemble machine learning platform combining Random Forest, Gradient Boosting, and Extra Trees to predict next-day energy usage, estimate bills, and recommend savings — in real time.</p>
+      <div class="hero-actions">
+        <a href="{{ url_for('auth.register') }}" class="btn btn-primary"><i class="fa-solid fa-rocket"></i> Start Forecasting</a>
+        <a href="{{ url_for('main.about') }}" class="btn btn-secondary"><i class="fa-solid fa-flask"></i> View Research</a>
+      </div>
+    </div>
+    <div class="hero-visual fade-in-delay-1">
+      <div class="energy-orb"></div>
+      <div class="floating-chip chip-1"><i class="fa-solid fa-plug"></i> 12.4 kWh predicted</div>
+      <div class="floating-chip chip-2"><i class="fa-solid fa-leaf"></i> 91% efficiency score</div>
+      <div class="floating-chip chip-3"><i class="fa-solid fa-cloud-sun"></i> Weather-aware model</div>
+    </div>
+  </div>
+</header>
+
+<section class="section" id="features">
+  <div class="container">
+    <div class="section-header fade-in">
+      <h2>Everything you need to understand your energy usage</h2>
+      <p>From daily predictions to long-term trends, EnergyAI turns raw household data into clear, actionable insight.</p>
+    </div>
+    <div class="feature-grid">
+      <div class="card feature-card fade-in">
+        <div class="icon-circle"><i class="fa-solid fa-chart-line"></i></div>
+        <h3>Ensemble Forecasting</h3>
+        <p>Random Forest, Gradient Boosting, and Extra Trees combined into a Voting Regressor for robust next-day consumption predictions.</p>
+      </div>
+      <div class="card feature-card fade-in-delay-1">
+        <div class="icon-circle"><i class="fa-solid fa-cloud-sun-rain"></i></div>
+        <h3>Weather-Aware Predictions</h3>
+        <p>Live temperature, humidity, and wind data feed directly into the model for context-sensitive forecasts.</p>
+      </div>
+      <div class="card feature-card fade-in-delay-2">
+        <div class="icon-circle"><i class="fa-solid fa-triangle-exclamation"></i></div>
+        <h3>Anomaly Detection</h3>
+        <p>Automatic flagging when predicted usage deviates sharply from your recent consumption history.</p>
+      </div>
+      <div class="card feature-card fade-in">
+        <div class="icon-circle"><i class="fa-solid fa-file-invoice-dollar"></i></div>
+        <h3>Bill Estimation</h3>
+        <p>Instant daily and monthly bill projections calculated from your tariff and predicted usage.</p>
+      </div>
+      <div class="card feature-card fade-in-delay-1">
+        <div class="icon-circle"><i class="fa-solid fa-lightbulb"></i></div>
+        <h3>AI Saving Recommendations</h3>
+        <p>Rule-based, personalized suggestions to reduce peak-hour load and improve efficiency.</p>
+      </div>
+      <div class="card feature-card fade-in-delay-2">
+        <div class="icon-circle"><i class="fa-solid fa-file-export"></i></div>
+        <h3>Exportable Reports</h3>
+        <p>Download polished PDF and CSV reports of your prediction history anytime.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="benefits">
+  <div class="container">
+    <div class="section-header fade-in">
+      <h2>Built for accuracy and scale</h2>
+      <p>An ensemble approach designed to generalize across diverse household profiles.</p>
+    </div>
+    <div class="benefits-grid">
+      <div class="card benefit-item fade-in"><div class="stat-value">3</div><div class="stat-label">ML Models Combined</div></div>
+      <div class="card benefit-item fade-in-delay-1"><div class="stat-value">32</div><div class="stat-label">Input Features</div></div>
+      <div class="card benefit-item fade-in-delay-2"><div class="stat-value">600</div><div class="stat-label">Decision Trees</div></div>
+      <div class="card benefit-item fade-in-delay-3"><div class="stat-value">24/7</div><div class="stat-label">Forecast Availability</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="card research-card fade-in">
+      <div>
+        <h2>A Scalable Ensemble Approach to Forecast Household Electricity Consumption</h2>
+        <p>This platform is built around a Voting Regressor ensemble that blends the predictions of three independently trained tree-based models, aiming to reduce variance and improve generalization over any single estimator.</p>
+        <p>Household, weather, and appliance-level features are combined to model next-day electricity consumption at the individual household level.</p>
+        <div class="model-pill-row">
+          <span class="model-pill">Random Forest</span>
+          <span class="model-pill">Gradient Boosting</span>
+          <span class="model-pill">Extra Trees</span>
+          <span class="model-pill">Voting Regressor</span>
+        </div>
+      </div>
+      <div class="icon-circle" style="width:100%; height:220px; border-radius:22px; font-size:4rem;">
+        <i class="fa-solid fa-diagram-project"></i>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container footer-inner">
+    <div>
+      <div class="footer-brand"><i class="fa-solid fa-bolt"></i> EnergyAI</div>
+      <p class="text-muted" style="max-width:260px; font-size:0.85rem;">AI-powered smart energy forecasting for households.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Platform</h4>
+      <a href="{{ url_for('auth.login') }}">Log In</a>
+      <a href="{{ url_for('auth.register') }}">Sign Up</a>
+      <a href="{{ url_for('main.about') }}">About Project</a>
+    </div>
+    <div class="footer-col">
+      <h4>Research</h4>
+      <a href="{{ url_for('main.about') }}">Methodology</a>
+      <a href="{{ url_for('main.about') }}">Model Performance</a>
+    </div>
+  </div>
+  <div class="footer-bottom">© 2026 EnergyAI — A Scalable Ensemble Approach to Forecast the Electricity Consumption of Households</div>
+</footer>
+{% endblock %}
